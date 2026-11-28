@@ -29,6 +29,12 @@ public class JwtAuthenticationFilter
     }
 
     @Override
+protected boolean shouldNotFilter(HttpServletRequest request) {
+    return request.getServletPath().startsWith("/auth/")
+            || "OPTIONS".equalsIgnoreCase(request.getMethod());
+}
+
+    @Override
     protected void doFilterInternal(
             HttpServletRequest request,
             HttpServletResponse response,

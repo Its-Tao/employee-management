@@ -17,6 +17,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import org.springframework.http.HttpMethod;
+
 @Configuration
 public class SecurityConfig {
 
@@ -33,9 +35,11 @@ public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
         .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/**", "/error").permitAll()
-.anyRequest().authenticated()
-            )
+    .requestMatchers("/auth/**", "/error").permitAll()
+    .requestMatchers(HttpMethod.POST, "/users").permitAll()
+    .anyRequest().authenticated()
+)
+            
                .addFilterBefore(
     jwtAuthenticationFilter,
     UsernamePasswordAuthenticationFilter.class
