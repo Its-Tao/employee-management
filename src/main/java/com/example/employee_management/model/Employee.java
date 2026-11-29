@@ -6,6 +6,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 @Entity
 public class Employee {
@@ -24,9 +25,9 @@ public class Employee {
 
     private String position;
     private double salary;
-
+     
+     @JsonIgnore
     @OneToOne(mappedBy = "employee")
-    
     private User user;
 
     // getter and setter methods

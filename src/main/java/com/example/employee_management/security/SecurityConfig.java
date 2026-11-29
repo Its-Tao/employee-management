@@ -36,7 +36,7 @@ public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
     .requestMatchers("/auth/**", "/error").permitAll()
-    .requestMatchers(HttpMethod.POST, "/users").permitAll()
+
     .anyRequest().authenticated()
 )
             
