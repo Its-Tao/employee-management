@@ -5,14 +5,16 @@ public class AuthResponseDTO {
     private String token;
     private String tokenType = "Bearer";
     private String username;
+    private String role;
     private long expiresIn;
 
     public AuthResponseDTO() {
     }
 
-    public AuthResponseDTO(String token, String username, long expiresIn) {
+    public AuthResponseDTO(String token, String username, String role, long expiresIn) {
         this.token = token;
         this.username = username;
+        this.role = role;
         this.expiresIn = expiresIn;
     }
 
@@ -38,6 +40,14 @@ public class AuthResponseDTO {
 
     public void setUsername(String username) {
         this.username = username;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public void setRole(String role) {
+        this.role = role;
     }
 
     public long getExpiresIn() {
