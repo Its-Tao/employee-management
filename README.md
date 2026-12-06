@@ -168,10 +168,10 @@ jwt.secret=${JWT_SECRET:change-me-in-production-min-32-chars}
 server.port=8080
 ```
 
-Set a strong JWT secret (recommended, base64-encoded, ≥32 chars):
+Set a strong JWT secret (recommended, base32-encoded, ≥32 chars):
 
 ```bash
-export JWT_SECRET=your-base64-encoded-secret-here
+export JWT_SECRET=your-base32-encoded-secret-here
 ```
 
 ### 3. Build and run

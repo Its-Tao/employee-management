@@ -2,7 +2,6 @@ package com.example.employee_management.security;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 
 import org.springframework.beans.factory.annotation.Value;
@@ -20,7 +19,8 @@ public class JwtService {
     private String secret;
 
     private SecretKey getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(secret);
+        // JWT secret is Base32-encoded (easier to read/type than Base64)
+        byte[] keyBytes = Base32Util.decode(secret);
         return Keys.hmacShaKeyFor(keyBytes);
     }
 
