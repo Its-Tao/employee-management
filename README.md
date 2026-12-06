@@ -237,21 +237,11 @@ Passwords are hashed with `BCryptPasswordEncoder` before storage. On user update
 
 ## Default Seed Data
 
-The `DataLoader` bean runs on startup and creates:
+The `DataLoader` bean runs on startup and creates only system reference roles:
 
 **Roles:** `ADMIN`, `HR`, `EMPLOYEE`
 
-**Default admin user:**
-
-| Field | Value |
-|-------|-------|
-| Username | `admin` |
-| Password | `admin123` |
-| Email | `admin@company.com` |
-| Role | `ADMIN` |
-| Employee | System Admin (System Administrator) |
-
-> ⚠️ Change the default password immediately in production.
+No default admin user or employee is hardcoded anymore. All business data (employees, salaries, departments, users) must be created through the REST API. Make sure at least one user with the `ADMIN` role exists in the database before logging in.
 
 ---
 
@@ -281,10 +271,12 @@ All mutating endpoints require `Authorization: Bearer <token>`.
 
 **Login request example:**
 
+> Replace `admin` / `password123` with the credentials of an `ADMIN` user you have created in the database (no default admin user is seeded).
+
 ```json
 {
   "username": "admin",
-  "password": "admin123"
+  "password": "password123"
 }
 ```
 
