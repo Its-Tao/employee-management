@@ -30,7 +30,9 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
-                // Public endpoints
+                // Public pages & static assets
+                .requestMatchers("/", "/login", "/css/**", "/js/**", "/images/**").permitAll()
+                // Public API & docs
                 .requestMatchers("/auth/**", "/error", "/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 // Everything else requires a valid JWT
                 .anyRequest().authenticated()

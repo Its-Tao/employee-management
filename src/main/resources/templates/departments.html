@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Departments – Employee Management</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+  <nav class="app-navbar">
+    <div class="navbar-inner">
+      <a href="/" class="brand"><span class="dot"></span> EmployeeMgmt</a>
+      <div class="nav-actions">
+        <span class="user-badge" id="navUser"></span>
+        <button class="btn btn-outline btn-sm" data-signout>Sign out</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="app-layout">
+    <aside class="sidebar">
+      <div class="sidebar-title">Navigation</div>
+      <nav>
+        <a href="/" class="nav-link"><span class="icon">🏠</span>Dashboard</a>
+        <a href="/employees" class="nav-link"><span class="icon">👥</span>Employees</a>
+        <a href="/departments" class="nav-link active"><span class="icon">🏢</span>Departments</a>
+        <a href="/salaries" class="nav-link"><span class="icon">💰</span>Salaries</a>
+        <a href="/roles" class="nav-link"><span class="icon">🔑</span>Roles</a>
+        <a href="/users" class="nav-link"><span class="icon">👤</span>Users</a>
+      </nav>
+    </aside>
+    <main>
+      <div id="pageAlert"></div>
+
+      <div class="page-header">
+        <h1>Departments</h1>
+        <div class="page-actions">
+          <button class="btn btn-primary" id="btnNewDepartment">+ Add Department</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="departmentTable">
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Description</th>
+              <th style="width:200px;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="departmentTableBody"></tbody>
+        </table>
+        <div id="emptyState" class="empty-state" hidden>
+          <div class="icon">📭</div>
+          <p>No departments found. Add your first department.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal" id="departmentModal">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="modalTitle">Add Department</h2>
+        <button class="modal-close" id="closeModal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="formAlert" class="alert alert-danger" hidden></div>
+        <form id="departmentForm" novalidate>
+          <div class="form-group">
+            <label>Department name <span style="color:var(--danger);">*</span></label>
+            <input type="text" id="name" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label>Description</label>
+            <textarea id="description" class="form-control" rows="3"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="cancelBtn">Cancel</button>
+        <button class="btn btn-primary" type="submit" form="departmentForm">Save department</button>
+      </div>
+    </div>
+  </div>
+
+  <script th:src="@{/js/app.js}"></script>
+  <script th:src="@{/js/departments.js}"></script>
+</body>
+</html>
