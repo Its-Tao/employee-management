@@ -50,12 +50,7 @@ public class EmployeeService {
         employee.setPhone(dto.getPhone());
         employee.setPosition(dto.getPosition());
         employee.setSalary(dto.getSalary() != null ? dto.getSalary() : BigDecimal.ZERO);
-
-        if (dto.getDepartmentId() != null) {
-            Department department = departmentRepository.findById(dto.getDepartmentId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Department not found with ID: " + dto.getDepartmentId()));
-            employee.setDepartment(department);
-        }
+        employee.setDepartment(resolveDepartment(dto.getDepartmentId()));
 
         return toResponseDTO(employeeRepository.save(employee));
     }
@@ -74,16 +69,17 @@ public class EmployeeService {
         employee.setPhone(dto.getPhone());
         employee.setPosition(dto.getPosition());
         employee.setSalary(dto.getSalary() != null ? dto.getSalary() : BigDecimal.ZERO);
-
-        if (dto.getDepartmentId() != null) {
-            Department department = departmentRepository.findById(dto.getDepartmentId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Department not found with ID: " + dto.getDepartmentId()));
-            employee.setDepartment(department);
-        } else {
-            employee.setDepartment(null);
-        }
+        employee.setDepartment(resolveDepartment(dto.getDepartmentId()));
 
         return toResponseDTO(employeeRepository.save(employee));
+    }
+
+    private Department resolveDepartment(Long departmentId) {
+        if (departmentId == null || departmentId <= 0) {
+            return null;
+        }
+        return departmentRepository.findById(departmentId)
+                .orElseThrow(() -> new ResourceNotFoundException("Department not found with ID: " + departmentId));
     }
 
     public void deleteEmployee(Long id) {

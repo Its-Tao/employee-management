@@ -31,14 +31,17 @@ public class DataLoader {
                     roleRepository.save(new Role("EMPLOYEE", "Employee")));
 
             // Seed a default admin user if missing so frontend can log in immediately
-            if (userRepository.findByUsername("admin").isEmpty()) {
-                Employee emp = new Employee();
-                emp.setFirstName("System");
-                emp.setLastName("Admin");
-                emp.setEmail("admin@company.com");
-                emp.setPosition("System Administrator");
-                emp.setSalary(new BigDecimal("100000.00"));
-                emp = employeeRepository.save(emp);
+            if (userRepository.findByUsername("admin").isEmpty()
+                    && userRepository.findByEmail("admin@company.com").isEmpty()) {
+                Employee emp = employeeRepository.findByEmail("admin@company.com").orElseGet(() -> {
+                    Employee newEmp = new Employee();
+                    newEmp.setFirstName("System");
+                    newEmp.setLastName("Admin");
+                    newEmp.setEmail("admin@company.com");
+                    newEmp.setPosition("System Administrator");
+                    newEmp.setSalary(new BigDecimal("100000.00"));
+                    return employeeRepository.save(newEmp);
+                });
 
                 User user = new User();
                 user.setUsername("admin");

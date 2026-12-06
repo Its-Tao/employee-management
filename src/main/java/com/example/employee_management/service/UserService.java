@@ -35,6 +35,9 @@ public class UserService {
     }
 
     public UserResponseDTO addUser(com.example.employee_management.dto.UserRequestDTO dto) {
+        if (dto.getPassword() == null || dto.getPassword().isBlank()) {
+            throw new IllegalArgumentException("Password is required");
+        }
         if (userRepository.existsByUsername(dto.getUsername())) {
             throw new RuntimeException("Username already in use: " + dto.getUsername());
         }
@@ -50,12 +53,7 @@ public class UserService {
         Role role = roleRepository.findById(dto.getRoleId())
                 .orElseThrow(() -> new ResourceNotFoundException("Role not found with ID: " + dto.getRoleId()));
         user.setRole(role);
-
-        if (dto.getEmployeeId() != null) {
-            Employee employee = employeeRepository.findById(dto.getEmployeeId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Employee not found with ID: " + dto.getEmployeeId()));
-            user.setEmployee(employee);
-        }
+        user.setEmployee(resolveEmployee(dto.getEmployeeId()));
 
         return toResponseDTO(userRepository.save(user));
     }
@@ -94,16 +92,17 @@ public class UserService {
         Role role = roleRepository.findById(dto.getRoleId())
                 .orElseThrow(() -> new ResourceNotFoundException("Role not found with ID: " + dto.getRoleId()));
         user.setRole(role);
-
-        if (dto.getEmployeeId() != null) {
-            Employee employee = employeeRepository.findById(dto.getEmployeeId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Employee not found with ID: " + dto.getEmployeeId()));
-            user.setEmployee(employee);
-        } else {
-            user.setEmployee(null);
-        }
+        user.setEmployee(resolveEmployee(dto.getEmployeeId()));
 
         return toResponseDTO(userRepository.save(user));
+    }
+
+    private Employee resolveEmployee(Long employeeId) {
+        if (employeeId == null || employeeId <= 0) {
+            return null;
+        }
+        return employeeRepository.findById(employeeId)
+                .orElseThrow(() -> new ResourceNotFoundException("Employee not found with ID: " + employeeId));
     }
 
     public void deleteUser(Long id) {
