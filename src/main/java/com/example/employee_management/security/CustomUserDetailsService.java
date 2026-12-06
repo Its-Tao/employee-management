@@ -1,6 +1,6 @@
+
 package com.example.employee_management.security;
 
-import com.example.employee_management.model.User;
 import com.example.employee_management.repository.UserRepository;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
@@ -21,21 +21,31 @@ public class CustomUserDetailsService implements UserDetailsService {
     }
 
     @Override
-    public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        com.example.employee_management.model.User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new UsernameNotFoundException("User not found"));
+    public UserDetails loadUserByUsername(String username)
+            throws UsernameNotFoundException {
+
+        com.example.employee_management.model.User user =
+                userRepository.findByUsername(username)
+                        .orElseThrow(() ->
+                                new UsernameNotFoundException("User not found"));
 
         if (user.getRole() == null) {
-            throw new UsernameNotFoundException("User has no role assigned");
+            throw new UsernameNotFoundException(
+                    "User has no role assigned");
         }
 
-        // Role names are stored without the "ROLE_" prefix (e.g. "ADMIN").
-        // hasRole("ADMIN") in controllers matches authority "ROLE_ADMIN".
-        UserDetails userDetails = new org.springframework.security.core.userdetails.User(
+        // Role names are stored without the ROLE_ prefix.
+        // Example: ADMIN becomes ROLE_ADMIN.
+        UserDetails userDetails = new User(
                 user.getUsername(),
                 user.getPassword(),
-                Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.getRole().getName()))
+                Collections.singletonList(
+                        new SimpleGrantedAuthority(
+                                "ROLE_" + user.getRole().getName()
+                        )
+                )
         );
+
         return userDetails;
     }
 }
