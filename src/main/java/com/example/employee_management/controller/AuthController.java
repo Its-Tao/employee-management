@@ -1,12 +1,19 @@
 package com.example.employee_management.controller;
 
+import com.example.employee_management.dto.AuthResponseDTO;
+import com.example.employee_management.dto.LoginRequestDTO;
+import com.example.employee_management.security.JwtService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import com.example.employee_management.dto.LoginRequestDTO;
-import com.example.employee_management.security.JwtService;
 
+import jakarta.validation.Valid;
+
+@Tag(name = "Authentication", description = "Login endpoint")
 @RestController
 @RequestMapping("/auth")
 public class AuthController {
@@ -19,18 +26,15 @@ public class AuthController {
         this.jwtService = jwtService;
     }
 
+    @Operation(summary = "Authenticate user and receive a JWT token")
     @PostMapping("/login")
-    public String login(@RequestBody LoginRequestDTO  request) {
+    public ResponseEntity<AuthResponseDTO> login(@Valid @RequestBody LoginRequestDTO request) {
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(request.getUsername(), request.getPassword())
+        );
 
-        Authentication authentication =
-                authenticationManager.authenticate(
-                        new UsernamePasswordAuthenticationToken(
-                                request.getUsername(),
-                                request.getPassword()
-                        )
-                );
-
-        
-        return jwtService.generateToken(request.getUsername());
+        String token = jwtService.generateToken(request.getUsername());
+        AuthResponseDTO response = new AuthResponseDTO(token, request.getUsername(), 1000 * 60 * 60);
+        return ResponseEntity.ok(response);
     }
-    }
+}

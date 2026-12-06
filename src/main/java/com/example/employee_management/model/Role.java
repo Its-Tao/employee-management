@@ -1,25 +1,30 @@
 package com.example.employee_management.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 @Entity
+@Table(name = "roles", uniqueConstraints = @UniqueConstraint(columnNames = "name"))
 public class Role {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Role name is required")
+    @Size(max = 50, message = "Name must not exceed 50 characters")
     private String name;
 
+    @Size(max = 200, message = "Description must not exceed 200 characters")
     private String description;
 
-    
+    public Role() {
+    }
 
-    // Getters and Setters
+    public Role(String name, String description) {
+        this.name = name;
+        this.description = description;
+    }
 
     public Long getId() {
         return id;

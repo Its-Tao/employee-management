@@ -1,20 +1,18 @@
 package com.example.employee_management.controller;
 
-import com.example.employee_management.model.Employee;
+import com.example.employee_management.dto.EmployeeResponseDTO;
+import com.example.employee_management.dto.EmployeeRequestDTO;
 import com.example.employee_management.service.EmployeeService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.PathVariable;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-
+@Tag(name = "Employees", description = "Employee management endpoints")
 @RestController
 @RequestMapping("/employees")
 public class EmployeeController {
@@ -25,27 +23,40 @@ public class EmployeeController {
         this.employeeService = employeeService;
     }
 
+    @Operation(summary = "Get all employees")
     @GetMapping
-    public List<Employee> getAllEmployees() {
-        return employeeService.getAllEmployees();
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<EmployeeResponseDTO>> getAllEmployees() {
+        return ResponseEntity.ok(employeeService.getAllEmployees());
     }
 
+    @Operation(summary = "Get employee by ID")
+    @GetMapping("/{id}")
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<EmployeeResponseDTO> getEmployeeById(@PathVariable Long id) {
+        return ResponseEntity.ok(employeeService.getEmployeeById(id));
+    }
+
+    @Operation(summary = "Create a new employee")
     @PostMapping
-public Employee addEmployee(@RequestBody Employee employee) {
-    return employeeService.addEmployee(employee);
-}
+    @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
+    public ResponseEntity<EmployeeResponseDTO> createEmployee(@Valid @RequestBody EmployeeRequestDTO dto) {
+        return ResponseEntity.ok(employeeService.createEmployee(dto));
+    }
 
-@DeleteMapping("/{id}")
-public void deleteEmployee(@PathVariable Long id) {
-    employeeService.deleteEmployee(id);
-}
+    @Operation(summary = "Update an existing employee")
+    @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('HR')")
+    public ResponseEntity<EmployeeResponseDTO> updateEmployee(@PathVariable Long id,
+                                                              @Valid @RequestBody EmployeeRequestDTO dto) {
+        return ResponseEntity.ok(employeeService.updateEmployee(id, dto));
+    }
 
-
-@PutMapping("/{id}")
-public Employee updateEmployee(
-        @PathVariable Long id,
-        @RequestBody Employee employee) {
-
-    return employeeService.updateEmployee(id, employee);
-}
+    @Operation(summary = "Delete an employee")
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteEmployee(@PathVariable Long id) {
+        employeeService.deleteEmployee(id);
+        return ResponseEntity.noContent().build();
+    }
 }

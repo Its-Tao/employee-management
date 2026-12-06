@@ -1,12 +1,18 @@
 package com.example.employee_management.controller;
 
-import com.example.employee_management.model.Role;
+import com.example.employee_management.dto.RoleResponseDTO;
+import com.example.employee_management.dto.RoleRequestDTO;
 import com.example.employee_management.service.RoleService;
-
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@Tag(name = "Roles", description = "Role management endpoints")
 @RestController
 @RequestMapping("/roles")
 public class RoleController {
@@ -17,42 +23,40 @@ public class RoleController {
         this.roleService = roleService;
     }
 
-    // CREATE
-    @PostMapping
-    public Role addRole(@RequestBody Role role) {
-        return roleService.addRole(role);
-    }
-
-    // READ ALL
+    @Operation(summary = "Get all roles")
     @GetMapping
-    public List<Role> getAllRoles() {
-        return roleService.getAllRoles();
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<List<RoleResponseDTO>> getAllRoles() {
+        return ResponseEntity.ok(roleService.getAllRoles());
     }
 
-    // READ ONE
+    @Operation(summary = "Get role by ID")
     @GetMapping("/{id}")
-    public Role getRoleById(@PathVariable Long id) {
-        return roleService.getRoleById(id);
+    @PreAuthorize("isAuthenticated()")
+    public ResponseEntity<RoleResponseDTO> getRoleById(@PathVariable Long id) {
+        return ResponseEntity.ok(roleService.getRoleById(id));
     }
 
-    // UPDATE
+    @Operation(summary = "Create a new role")
+    @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<RoleResponseDTO> createRole(@Valid @RequestBody RoleRequestDTO dto) {
+        return ResponseEntity.ok(roleService.createRole(dto));
+    }
+
+    @Operation(summary = "Update an existing role")
     @PutMapping("/{id}")
-    public Role updateRole(
-            @PathVariable Long id,
-            @RequestBody Role role) {
-
-        return roleService.updateRole(id, role);
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<RoleResponseDTO> updateRole(@PathVariable Long id,
+                                                      @Valid @RequestBody RoleRequestDTO dto) {
+        return ResponseEntity.ok(roleService.updateRole(id, dto));
     }
 
-    // DELETE
+    @Operation(summary = "Delete a role")
     @DeleteMapping("/{id}")
-    public void deleteRole(@PathVariable Long id) {
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Void> deleteRole(@PathVariable Long id) {
         roleService.deleteRole(id);
-    }
-
-    // HEAD
-    @RequestMapping(value = "/{id}", method = RequestMethod.HEAD)
-    public void checkRole(@PathVariable Long id) {
-        roleService.getRoleById(id);
+        return ResponseEntity.noContent().build();
     }
 }

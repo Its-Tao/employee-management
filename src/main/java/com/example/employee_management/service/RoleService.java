@@ -1,14 +1,17 @@
 package com.example.employee_management.service;
 
+import com.example.employee_management.dto.RoleResponseDTO;
+import com.example.employee_management.exception.ResourceNotFoundException;
 import com.example.employee_management.model.Role;
 import com.example.employee_management.repository.RoleRepository;
-
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
+@Transactional
 public class RoleService {
 
     private final RoleRepository roleRepository;
@@ -17,45 +20,53 @@ public class RoleService {
         this.roleRepository = roleRepository;
     }
 
-    // CREATE
-    public Role addRole(Role role) {
-        return roleRepository.save(role);
+    public List<RoleResponseDTO> getAllRoles() {
+        return roleRepository.findAll().stream()
+                .map(this::toResponseDTO)
+                .collect(Collectors.toList());
     }
 
-    // READ ALL
-    public List<Role> getAllRoles() {
-        return roleRepository.findAll();
+    public RoleResponseDTO getRoleById(Long id) {
+        Role role = roleRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found with ID: " + id));
+        return toResponseDTO(role);
     }
 
-    // READ ONE
-    public Role getRoleById(Long id) {
-        return roleRepository.findById(id)
-                .orElseThrow(() ->
-                        new RuntimeException("Role not found with ID: " + id));
+    public RoleResponseDTO createRole(com.example.employee_management.dto.RoleRequestDTO dto) {
+        if (roleRepository.existsByName(dto.getName())) {
+            throw new RuntimeException("Role already exists: " + dto.getName());
+        }
+        Role role = new Role();
+        role.setName(dto.getName());
+        role.setDescription(dto.getDescription());
+        return toResponseDTO(roleRepository.save(role));
     }
 
-    // UPDATE
-    public Role updateRole(Long id, Role updatedRole) {
+    public RoleResponseDTO updateRole(Long id, com.example.employee_management.dto.RoleRequestDTO dto) {
+        Role role = roleRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Role not found with ID: " + id));
 
-        Optional<Role> optionalRole = roleRepository.findById(id);
-
-        if (optionalRole.isPresent()) {
-
-            Role role = optionalRole.get();
-
-            role.setName(updatedRole.getName());
-            role.setDescription(updatedRole.getDescription());
-
-            return roleRepository.save(role);
+        if (!role.getName().equalsIgnoreCase(dto.getName()) && roleRepository.existsByName(dto.getName())) {
+            throw new RuntimeException("Role already exists: " + dto.getName());
         }
 
-        throw new RuntimeException(
-                "Role not found with ID: " + id
-        );
+        role.setName(dto.getName());
+        role.setDescription(dto.getDescription());
+        return toResponseDTO(roleRepository.save(role));
     }
 
-    // DELETE
     public void deleteRole(Long id) {
+        if (!roleRepository.existsById(id)) {
+            throw new ResourceNotFoundException("Role not found with ID: " + id);
+        }
         roleRepository.deleteById(id);
+    }
+
+    private RoleResponseDTO toResponseDTO(Role r) {
+        RoleResponseDTO dto = new RoleResponseDTO();
+        dto.setId(r.getId());
+        dto.setName(r.getName());
+        dto.setDescription(r.getDescription());
+        return dto;
     }
 }

@@ -1,7 +1,5 @@
 package com.example.employee_management.dto;
 
-import com.example.employee_management.model.User;
-
 public class UserResponseDTO {
 
     private Long id;
@@ -9,27 +7,9 @@ public class UserResponseDTO {
     private String email;
     private Long employeeId;
     private Long roleId;
+    private String roleName;
 
     public UserResponseDTO() {
-    }
-
-    public UserResponseDTO(Long id, String username, String email) {
-        this.id = id;
-        this.username = username;
-        this.email = email;
-    }
-
-    public UserResponseDTO(User user) {
-        this.id = user.getId();
-        this.username = user.getUsername();
-        this.email = user.getEmail();
-
-        if(user.getEmployee() != null) {
-            this.employeeId = user.getEmployee().getId();
-        }
-        if(user.getRole() != null) {
-            this.roleId = user.getRole().getId();
-        }
     }
 
     public Long getId() {
@@ -57,10 +37,26 @@ public class UserResponseDTO {
     }
 
     public Long getEmployeeId() {
-    return employeeId;
-}
+        return employeeId;
+    }
 
-public Long getRoleId() {
-    return roleId;
-}
+    public void setEmployeeId(Long employeeId) {
+        this.employeeId = employeeId;
+    }
+
+    public Long getRoleId() {
+        return roleId;
+    }
+
+    public void setRoleId(Long roleId) {
+        this.roleId = roleId;
+    }
+
+    public String getRoleName() {
+        return roleName;
+    }
+
+    public void setRoleName(String roleName) {
+        this.roleName = roleName;
+    }
 }
